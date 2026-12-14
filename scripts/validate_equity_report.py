@@ -28,13 +28,14 @@ REQUIRED_SECTIONS = [
     "投資論點",
     "主要風險",
     "資料完整性與查證紀錄",
-    "Evidence Pool 與來源索引",
-    "正確性 V1–V8 查證紀錄",
-    "完整性、邏輯連貫性、分析深度、整體品質證據",
-    "時效稽核表",
-    "紅隊挑戰清單",
+    "A. Evidence Pool 與來源索引",
+    "B. 正確性 V1–V8 查證紀錄",
+    "C. 完整性、邏輯連貫性、分析深度、整體品質證據",
+    "D. 時效稽核表",
+    "E. 跨模組衝突裁決",
+    "E1. 紅隊挑戰清單",
     "結論影響追蹤",
-    "公式覆算紀錄",
+    "F. 公式覆算、資料缺口與可追溯性",
     "資料缺口與限制",
     "參考資料",
 ]
@@ -143,12 +144,15 @@ def check_freshness_and_redteam(text: str):
     elif len(redteam_body.strip()) < MIN_SECTION_BODY_CHARS:
         missing.append(
             f"紅隊挑戰清單標題存在，但底下內文過短（{len(redteam_body.strip())} 字，需 ≥{MIN_SECTION_BODY_CHARS} 字），"
-            f"疑似空殼佔位（例如「待Agent 3...填入」）、Red Team 步驟實際上未真正執行"
+            "疑似空殼佔位，Red Team 步驟可能未真正執行"
         )
-    elif not re.search(r"挑戰\s*1|未發現需列入挑戰的項目|\|\s*1\s*\|", redteam_body):
+    elif not (
+        re.search(r"(?m)^\|\s*1\s*\|", redteam_body)
+        or re.search(r"(?m)^\|\s*無\s*\|[^\n]*未發現需列入挑戰的項目", redteam_body)
+    ):
         missing.append(
-            "紅隊挑戰清單有內文但找不到「挑戰1」或「未發現需列入挑戰的項目」——"
-            "不符合 reference/red-team-agent.md 規定的輸出格式，可能不是真正跑出來的清單"
+            "紅隊清單沒有可辨識的第 1 項挑戰資料列，亦沒有明確的無挑戰資料列；"
+            "說明文字或空白表格不算完成"
         )
 
     return missing
