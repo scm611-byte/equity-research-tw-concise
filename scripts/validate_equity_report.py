@@ -142,7 +142,7 @@ def check_freshness_and_redteam(text: str):
             f"紅隊挑戰清單標題存在，但底下內文過短（{len(redteam_body.strip())} 字，需 ≥{MIN_SECTION_BODY_CHARS} 字），"
             f"疑似空殼佔位（例如「待Agent 3...填入」）、Red Team 步驟實際上未真正執行"
         )
-    elif not re.search(r"挑戰\s*1|未發現需列入挑戰的項目", redteam_body):
+    elif not re.search(r"挑戰\\s*1|未發現需列入挑戰的項目|\\|\\s*1\\s*\\|", redteam_body):
         missing.append(
             "紅隊挑戰清單有內文但找不到「挑戰1」或「未發現需列入挑戰的項目」——"
             "不符合 reference/red-team-agent.md 規定的輸出格式，可能不是真正跑出來的清單"
