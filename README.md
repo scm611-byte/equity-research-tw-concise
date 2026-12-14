@@ -28,8 +28,14 @@
 - `reference/s7-concise-addendum.md`：S7 正文精簡、附錄保留與定稿後覆核的補充規則。
 - `scripts/README-concise-validation.md`：精簡版驗證流程。
 
-## 執行
-在支援 Claude Code Skills 的環境中使用此 skill，輸入台股公司名稱/代號。分析需依當次資料截止日重新查證。
+## 安裝與執行
+在 macOS / Linux 的 Claude Code 環境，可將此 Repository 安裝為獨立 skill：
+
+```bash
+git clone https://github.com/scm611-byte/equity-research-tw-concise.git ~/.claude/skills/equity-research-tw-concise
+```
+
+之後在支援 Claude Code Skills 的環境中呼叫此 skill，輸入台股公司名稱/代號。分析需依當次資料截止日重新查證。若原版 skill 同時存在，請明確選擇 `equity-research-tw-concise`，避免呼叫錯版本。
 
 ## 來源
 核心工作流與工具衍生自 [equity-research-tw](https://github.com/scm611-byte/equity-research-tw)。本版本不包含原專案的大量樣本報告、評分結果或實驗資料集。
