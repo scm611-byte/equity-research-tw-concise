@@ -26,7 +26,6 @@
 - `comparison/`：v4.3.4 規則本體原文（唯讀評分依據）及完整評分指令包。
 - `reference/concise-report-spec.md`：正文篇幅與五構面評分證據的不可刪減規格。
 - `reference/s7-concise-addendum.md`：S7 正文精簡、附錄保留與定稿後覆核的補充規則。
-- `reference/s7-concise-addendum.md`：S7 精簡報告附加規則。
 - `scripts/README-concise-validation.md`：精簡版驗證流程。
 
 ## 執行
