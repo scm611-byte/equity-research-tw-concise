@@ -19,15 +19,19 @@ from pathlib import Path
 REQUIRED_SECTIONS = [
     "評等摘要",
     "執行摘要",
-    "公司概況",
-    "市場與產業展望",
-    "競爭地位",
-    "同業比較",
-    "財務分析",
-    "估值分析",
-    "投資論點",
+    "公司與產業概況",
+    "競爭地位與同業比較",
+    "財務表現與品質",
+    "估值與情境分析",
+    "投資論點與改變看法條件",
     "主要風險",
-    "資料完整性與查證紀錄",
+    "資料完整性與查證附錄",
+    "Evidence Pool 與來源索引",
+    "正確性 V1–V8 查證紀錄",
+    "完整性、邏輯連貫性、分析深度、整體品質之證據",
+    "時效稽核表",
+    "紅隊挑戰清單",
+    "資料缺口、公式覆算與可追溯性",
     "資料缺口與限制",
     "參考資料",
 ]
@@ -66,10 +70,10 @@ def check_placeholders(text: str):
 
 def check_citation_bibliography_match(text: str):
     """正文引用編號集合，跟參考資料條目編號集合是否一致（無缺漏、無多餘）"""
-    body_split = text.split("## 參考資料")
-    if len(body_split) < 2:
-        return None, None, "找不到 '## 參考資料' 標題（注意：標題必須是這個字，不是 '## Bibliography' 或 '## Sources'）"
-    body, biblio = body_split[0], body_split[1]
+    match = re.search(r"(?m)^##\\s+(?:\\d+\\.\\s*)?參考資料\\s*$", text)
+    if not match:
+        return None, None, "找不到「參考資料」二級標題（可使用編號，例如「## 11. 參考資料」）"
+    body, biblio = text[:match.start()], text[match.end():]
 
     cited = set(int(n) for n in re.findall(r"\[(\d+)\]", body))
     biblio_entries = set(int(n) for n in re.findall(r"^\[(\d+)\]", biblio, re.MULTILINE))
@@ -81,10 +85,10 @@ def check_citation_bibliography_match(text: str):
 
 def check_bibliography_urls(text: str):
     """每條參考資料條目是否都附了真實 URL（http/https），不是只有文字來源名稱"""
-    body_split = text.split("## 參考資料")
-    if len(body_split) < 2:
+    match = re.search(r"(?m)^##\\s+(?:\\d+\\.\\s*)?參考資料\\s*$", text)
+    if not match:
         return []
-    biblio_section = body_split[1].split("## ")[0]  # 到下一個 ## 標題前
+    biblio_section = re.split(r"(?m)^##\\s+", text[match.end():], maxsplit=1)[0]
     entries = re.findall(r"^\[(\d+)\][^\n]*", biblio_section, re.MULTILINE)
     no_url = []
     for entry_num_match in re.finditer(r"^\[(\d+)\](.*?)(?=^\[\d+\]|\Z)", biblio_section, re.MULTILINE | re.DOTALL):
@@ -167,15 +171,19 @@ def check_process_language_leakage(text: str):
     的分析語言呈現（例如「本益成長法之估值權重下修，因其關鍁輸入之EPS來源時效未確認」），不是
     保留「複核後更新」這類流程標籤。
     """
-    body_split = text.split("## 資料完整性與查證紀錄")
-    if len(body_split) < 2:
-        # 這個章節本身缺失是 check_freshness_and_redteam 的檢查範圍，這裡不重複報錯
+    appendix_match = re.search(r"(?m)^##\\s+(?:\\d+\\.\\s*)?資料完整性與查證附錄\\s*$", text)
+    if not appendix_match:
         reader_facing_text = text
     else:
-        before = body_split[1].split("## 資料缺口與限制")
-        # 章節內部（含紅隊挑戰清單、時效稽核表）允許出現這些用語；只檢查此章節「之前」
-        # 與「之後」（資料缺口與限制、參考資料）的讀者導向內容
-        reader_facing_text = body_split[0] + (before[1] if len(before) > 1 else "")
+        limitations_match = re.search(
+            r"(?m)^##\\s+(?:\\d+\\.\\s*)?資料缺口與限制\\s*$",
+            text[appendix_match.end():]
+        )
+        after_appendix = ""
+        if limitations_match:
+            after_appendix = text[appendix_match.end() + limitations_match.start():]
+        # 附錄 A–F 允許完整揭露 Agent、紅隊與內部查證用語；正文與讀者版限制摘要不得出現。
+        reader_facing_text = text[:appendix_match.start()] + after_appendix
 
     # 「結論影響追蹤」子節已於 2026-09 自投資論點移入「資料完整性與查證紀錄」章節
     # （見 s7-synthesis.md Step 2.5 變更說明），因此它已落在上方 body_split 的排除範圍內，
@@ -191,6 +199,10 @@ def check_process_language_leakage(text: str):
 
 
 def check_word_count(text: str):
+    """只計正文；資料完整性附錄與參考資料不納入 6,000–8,000 字元目標。"""
+    appendix_match = re.search(r"(?m)^##\\s+(?:\\d+\\.\\s*)?資料完整性與查證附錄\\s*$", text)
+    if appendix_match:
+        text = text[:appendix_match.start()]
     cjk = len(re.findall(r"[一-鿿]", text))
     latin = len(re.findall(r"[A-Za-z0-9]+", text))
     return cjk + latin
@@ -245,8 +257,8 @@ def main():
     if process_leakage:
         detail = "; ".join(f"{pat}×{n}" for pat, n in process_leakage.items())
         errors.append(
-            f"讀者導向正文（非「資料完整性與查證紀錄」章節內）夾雜內部生成/複核過程用語，"
-            f"應改寫成乾淨的分析語言並把過程細節移入該專屬章節: {detail}"
+            f"讀者導向正文（非「資料完整性與查證附錄」章節內）夾雜內部生成/複核過程用語,"
+            f"應改寫成乾淨的分析語言並把過程細節移入附錄: {detail}"
         )
 
     word_count = check_word_count(text)
@@ -264,9 +276,9 @@ def main():
     print(f"時效稽核表／紅隊挑戰清單: {'PASS' if not freshness_redteam_missing else 'FAIL'}")
     print(f"正文流程用語洩漏檢查: {'PASS' if not process_leakage else 'FAIL'}")
 
-    if word_count > 18000:
-        warnings.append("字數超過 18,000，代表 S1~S6 字數預算可能失控（Deep 模式 S7 目標為 8,000-15,000 字），"
-                        "請退回檢查各階段 Handoff 是否超出預算；自動續寫機制已於 2026-09 移除，不應出現 CONTINUE 標記")
+    if word_count > 10000:
+        warnings.append("正文超過 10,000 字元，已高於本精簡版 6,000–8,000 字元目標；請優先刪除重複敘述，"
+                        "但不得刪除必要分析、v4.3.4 評分證據或查證紀錄。")
 
     print()
     if errors:
