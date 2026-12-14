@@ -73,7 +73,7 @@ def check_placeholders(text: str):
 
 def check_citation_bibliography_match(text: str):
     """正文引用編號集合，跟參考資料條目編號集合是否一致（無缺漏、無多餘）"""
-    match = re.search(r"(?m)^##\\s+(?:\\d+\\.\\s*)?參考資料\\s*$", text)
+    match = re.search(r"(?m)^##\s+(?:\d+\.\s*)?參考資料\s*$", text)
     if not match:
         return None, None, "找不到「參考資料」二級標題（可使用編號，例如「## 11. 參考資料」）"
     body, biblio = text[:match.start()], text[match.end():]
@@ -88,10 +88,10 @@ def check_citation_bibliography_match(text: str):
 
 def check_bibliography_urls(text: str):
     """每條參考資料條目是否都附了真實 URL（http/https），不是只有文字來源名稱"""
-    match = re.search(r"(?m)^##\\s+(?:\\d+\\.\\s*)?參考資料\\s*$", text)
+    match = re.search(r"(?m)^##\s+(?:\d+\.\s*)?參考資料\s*$", text)
     if not match:
         return []
-    biblio_section = re.split(r"(?m)^##\\s+", text[match.end():], maxsplit=1)[0]
+    biblio_section = re.split(r"(?m)^##\s+", text[match.end():], maxsplit=1)[0]
     entries = re.findall(r"^\[(\d+)\][^\n]*", biblio_section, re.MULTILINE)
     no_url = []
     for entry_num_match in re.finditer(r"^\[(\d+)\](.*?)(?=^\[\d+\]|\Z)", biblio_section, re.MULTILINE | re.DOTALL):
@@ -145,7 +145,7 @@ def check_freshness_and_redteam(text: str):
             f"紅隊挑戰清單標題存在，但底下內文過短（{len(redteam_body.strip())} 字，需 ≥{MIN_SECTION_BODY_CHARS} 字），"
             f"疑似空殼佔位（例如「待Agent 3...填入」）、Red Team 步驟實際上未真正執行"
         )
-    elif not re.search(r"挑戰\\s*1|未發現需列入挑戰的項目|\\|\\s*1\\s*\\|", redteam_body):
+    elif not re.search(r"挑戰\s*1|未發現需列入挑戰的項目|\|\s*1\s*\|", redteam_body):
         missing.append(
             "紅隊挑戰清單有內文但找不到「挑戰1」或「未發現需列入挑戰的項目」——"
             "不符合 reference/red-team-agent.md 規定的輸出格式，可能不是真正跑出來的清單"
@@ -174,12 +174,12 @@ def check_process_language_leakage(text: str):
     的分析語言呈現（例如「本益成長法之估值權重下修，因其關鍁輸入之EPS來源時效未確認」），不是
     保留「複核後更新」這類流程標籤。
     """
-    appendix_match = re.search(r"(?m)^##\\s+(?:\\d+\\.\\s*)?資料完整性與查證紀錄\\s*$", text)
+    appendix_match = re.search(r"(?m)^##\s+(?:\d+\.\s*)?資料完整性與查證紀錄\s*$", text)
     if not appendix_match:
         reader_facing_text = text
     else:
         limitations_match = re.search(
-            r"(?m)^##\\s+(?:\\d+\\.\\s*)?資料缺口與限制\\s*$",
+            r"(?m)^##\s+(?:\d+\.\s*)?資料缺口與限制\s*$",
             text[appendix_match.end():]
         )
         after_appendix = ""
@@ -203,7 +203,7 @@ def check_process_language_leakage(text: str):
 
 def check_word_count(text: str):
     """只計正文；資料完整性附錄與參考資料不納入 6,000–8,000 字元目標。"""
-    appendix_match = re.search(r"(?m)^##\\s+(?:\\d+\\.\\s*)?(?:資料完整性與查證紀錄|資料完整性與查證紀錄)\\s*$", text)
+    appendix_match = re.search(r"(?m)^##\s+(?:\d+\.\s*)?(?:資料完整性與查證紀錄|資料完整性與查證紀錄)\s*$", text)
     if appendix_match:
         text = text[:appendix_match.start()]
     cjk = len(re.findall(r"[一-鿿]", text))
