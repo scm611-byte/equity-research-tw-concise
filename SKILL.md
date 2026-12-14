@@ -9,7 +9,7 @@ allowed-tools: Read, Write, Edit, Bash, WebFetch, WebSearch, Task, AskUserQuesti
 
 ## 任務定位與不可變原則
 
-本版本由 `equity-research-tw` 獨立衍生。全專案只採用一套固定研究規格，不提供 Standard／Deep 或 Quick 等深度模式選項。讀者版精簡不是降低研究標準；原專案不在本版本的寫入範圍。
+本版本由 `equity-research-tw` 獨立衍生。全專案只採用一套固定研究規格，所有分析均依同一研究流程與產出標準執行。讀者版精簡不是降低研究標準；原專案不在本版本的寫入範圍。
 
 1. **每次必須交付兩份檔案**：讀者版與獨立稽核檔，缺一不可。
 2. **讀者版正文**：目標 6,000–8,000 字元，依 `reference/reader-report-budget.md` 分配章節預算並執行四階段字數計算；包含逐條參考資料及稽核檔相對連結。
