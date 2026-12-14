@@ -98,14 +98,18 @@ def section_status(actual: int, target: int) -> str:
 def render_stage(text: str, stage: int) -> int:
     body, counts, unknown = count_sections(text)
     included = cumulative_stage_sections(stage)
+    current_names = STAGES[stage][1]
     target = sum(SECTION_BUDGETS[name] for name in included)
     actual = sum(counts[name] for name in included)
+    current_target = sum(SECTION_BUDGETS[name] for name in current_names)
+    current_actual = sum(counts[name] for name in current_names)
     missing = [name for name in included if counts[name] == 0]
 
     print("=" * 72)
     print(f"讀者版階段字數檢查：Stage {stage}／4－{STAGES[stage][0]}")
     print(f"計數方式：Unicode 字元數；含標題、Markdown 標記與換行；不含參考資料。")
-    print(f"累計配置目標：{target:,}｜目前累計：{actual:,}｜差額：{actual - target:+,}")
+    print(f"本階段實際：{current_actual:,}／配置：{current_target:,}｜差額：{current_actual - current_target:+,}")
+    print(f"截至本階段累計實際：{actual:,}／累計配置：{target:,}｜差額：{actual - target:+,}")
     if target and abs(actual - target) / target > CHECKPOINT_ALERT_RATIO:
         print("階段提醒：目前累計字數與階段配置差距超過 25%；先檢查內容是否完整及是否有重複。")
     print("\n本階段及先前階段明細：")
@@ -136,10 +140,11 @@ def render_final(text: str) -> int:
 
     print("\n字數提醒：")
     if total < MIN_TOTAL_CHARS:
-        print("- 低於 6,000 字元。檢查財務分析、估值假設、投資論點與風險是否完整；不可用空泛內容補字。")
+        print(f"- 低於 6,000 字元目標 {MIN_TOTAL_CHARS - total:,} 字元。檢查財務分析、估值假設、投資論點與風險是否完整；不可用空泛內容補字。")
     elif total > MAX_TOTAL_CHARS:
-        print("- 超過 8,000 字元。先刪除重複敘述、一般性背景與重複結論；不得刪除重要財務數據、期間／單位／口徑、估值假設、敏感度分析、投資論點及其證據、風險與觸發條件。")
-        print("- 若完成去重與精簡後仍超標，保留完整分析，在稽核檔記錄超標字數、原因及已嘗試的精簡方式。")
+        print(f"- 最終超標警示：高於 8,000 字元目標 {total - MAX_TOTAL_CHARS:,} 字元（目前 {total:,} 字元）。")
+        print("- 先刪除重複敘述、一般性背景與重複結論；不得刪除重要財務數據、期間／單位／口徑、估值假設、敏感度分析、投資論點及其證據、風險與觸發條件。")
+        print("- 若完成去重與精簡後仍超標，保留完整分析，在稽核檔記錄超標字元數、原因及已嘗試的精簡方式。")
     else:
         print("- 總字數位於 6,000–8,000 字元目標區間。")
 

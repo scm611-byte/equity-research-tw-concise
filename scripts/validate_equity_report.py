@@ -258,9 +258,9 @@ def main():
     print(f"讀者版流程用語：{'PASS' if not leakage else 'FAIL'}")
 
     if body_chars < 6000:
-        warnings.append("讀者版低於 6,000 字元目標；優先檢查財務資料、估值假設、投資論點及風險是否完整，不可用空泛內容補字。")
+        warnings.append(f"讀者版低於 6,000 字元目標 {6000 - body_chars:,} 字元；優先檢查財務資料、估值假設、投資論點及風險是否完整，不可用空泛內容補字。")
     elif body_chars > 8000:
-        warnings.append("最終超標警示：讀者版高於 8,000 字元目標。先刪除重複敘述與一般性背景；不得刪除重要財務數據、期間／單位／口徑、估值假設、敏感度分析、投資論點及其證據、風險與觸發條件。若精簡後仍超標，保留完整分析並在稽核檔記錄原因。")
+        warnings.append(f"最終超標警示：讀者版為 {body_chars:,} 字元，超出 8,000 字元目標 {body_chars - 8000:,} 字元。先刪除重複敘述與一般性背景；不得刪除重要財務數據、期間／單位／口徑、估值假設、敏感度分析、投資論點及其證據、風險與觸發條件。若精簡後仍超標，保留完整分析並在稽核檔記錄原因。")
 
     for section_name, target_chars in SECTION_BUDGETS.items():
         actual_chars = section_counts[section_name]
