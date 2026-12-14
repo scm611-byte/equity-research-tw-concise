@@ -23,7 +23,9 @@
 - `templates/final_report_template.md`：正文與 A–F 稽核附錄模板。
 - `reference/`：Data Researcher、Evidence Curator、Red Team、S1–S6 Handoff。
 - `scripts/`：數據交叉驗證、報告驗證、跨章節數字一致性檢查。
-- `comparison/`：v4.3.4 規則本體原文。
+- `comparison/`：v4.3.4 規則本體原文與完整評分指令包。
+- `reference/concise-report-spec.md`：正文篇幅與五構面評分證據的不可刪減規格。
+- `scripts/README-concise-validation.md`：精簡版驗證流程。
 
 ## 執行
 在支援 Claude Code Skills 的環境中使用此 skill，輸入台股公司名稱/代號。分析需依當次資料截止日重新查證。
