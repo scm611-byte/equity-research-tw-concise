@@ -9,6 +9,8 @@ import re
 import sys
 from pathlib import Path
 
+from report_char_budget import SECTION_ALERT_RATIO, SECTION_BUDGETS, count_sections, section_status
+
 REPORT_SECTIONS = [
     "評等摘要", "執行摘要", "公司概況", "市場與產業展望", "競爭地位",
     "同業比較", "財務分析", "估值分析", "投資論點", "主要風險",
@@ -19,7 +21,7 @@ AUDIT_SECTIONS = [
     "其他四構面評分證據", "完整性 C1–C10", "邏輯連貫性 L1–L7",
     "分析深度 D1–D5", "整體品質 Q1–Q3", "時效稽核表",
     "跨模組衝突裁決", "紅隊挑戰清單", "結論影響追蹤",
-    "公式覆算紀錄", "資料缺口與限制明細", "參考資料",
+    "公式覆算紀錄", "資料缺口與限制明細", "正文篇幅管理紀錄", "參考資料",
 ]
 PLACEHOLDER_PATTERNS = [
     r"\bTBD\b", r"\bTODO\b", r"內容過長省略", r"\.\.\.\(略\)", r"\[待補\]",
@@ -198,10 +200,17 @@ def main():
         errors.append(f"讀者版出現內部流程用語：{leakage}")
 
     body_chars = body_char_count(report_text)
+    _, section_counts, other_sections = count_sections(report_text)
     print("=" * 68)
     print(f"讀者版：{report_path}")
     print(f"稽核檔：{audit_path}")
     print(f"讀者版字元數（不含參考資料）：{body_chars}（目標 6,000–8,000；非硬性上限）")
+    print("章節字數（實際／配置）：")
+    for section_name, target_chars in SECTION_BUDGETS.items():
+        actual_chars = section_counts[section_name]
+        print(f" - {section_name}：{actual_chars:,}/{target_chars:,}（{section_status(actual_chars, target_chars)}）")
+    if other_sections:
+        print(" - 未配置章節：" + "、".join(f"{name}({count:,})" for name, count in other_sections.items()))
     print(f"讀者版必要章節：{'PASS' if not report_missing else 'FAIL'}")
     print(f"稽核檔必要章節：{'PASS' if not audit_missing else 'FAIL'}")
     print(f"兩檔連結：{'PASS' if not link_error else 'FAIL'}")
@@ -210,9 +219,16 @@ def main():
     print(f"讀者版流程用語：{'PASS' if not leakage else 'FAIL'}")
 
     if body_chars < 6000:
-        warnings.append("讀者版低於 6,000 字元目標；請確認必要分析完整，不可為達字數補入空泛內容。")
+        warnings.append("讀者版低於 6,000 字元目標；優先檢查財務資料、估值假設、投資論點及風險是否完整，不可用空泛內容補字。")
     elif body_chars > 8000:
-        warnings.append("讀者版高於 8,000 字元目標；僅可刪重複敘述，不得刪除必要分析。")
+        warnings.append("最終超標警示：讀者版高於 8,000 字元目標。先刪除重複敘述與一般性背景；不得刪除重要財務數據、期間／單位／口徑、估值假設、敏感度分析、投資論點及其證據、風險與觸發條件。若精簡後仍超標，保留完整分析並在稽核檔記錄原因。")
+
+    for section_name, target_chars in SECTION_BUDGETS.items():
+        actual_chars = section_counts[section_name]
+        if actual_chars and abs(actual_chars / target_chars - 1) > SECTION_ALERT_RATIO:
+            warnings.append(
+                f"章節配置提醒：{section_name} 為 {actual_chars:,} 字元，配置目標 {target_chars:,}；請檢查重複或必要分析是否不足，不能僅為符合配置而刪減內容。"
+            )
 
     if errors:
         print("\nFAILURES")
