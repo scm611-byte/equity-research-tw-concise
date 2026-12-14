@@ -1,3 +1,5 @@
+> **雙檔交付覆蓋規則（equity-research-tw-concise）**：本專案必須輸出讀者版與獨立稽核檔兩份 Markdown。原文 Step 2.5/2.6 中「資料完整性與查證紀錄寫入最終報告」的單檔輸出位置，統一改為寫入 `templates/audit_report_template.md` 所定義的稽核檔；讀者版只保留稽核檔連結及簡短限制摘要。具體格式與檔名以 `reference/s7-concise-addendum.md` 為準。若本文件與該補充規則衝突，以補充規則優先。
+
 # S7：Synthesis / Report
 
 輸入：Agent 2 Evidence Curator 交出的合併 Evidence Pool（已完成靜態一致性查核與時效稽核，含衝突裁決記錄與時效稽核表）。這是整個流程裡**唯一**允許寫完整敘事報告的階段。
