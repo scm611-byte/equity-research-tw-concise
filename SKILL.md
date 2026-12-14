@@ -2,7 +2,7 @@
 name: equity-research-tw-concise
 user-invocable: true
 description: 台股企業財報投資分析雙檔交付版。採單一固定研究規格，保留原 3-Agent + S1~S7 的資料查證與 v4.3.4 評分證據；讀者版正文目標 6,000–8,000 字元，依章節預算與階段檢查控管，完整稽核另存一份 Markdown。
-allowed-tools: Read, Write, Edit, Bash, WebFetch, WebSearch, Task, AskUserQuestion, Glob
+allowed-tools: Read, Write, Edit, Bash, WebFetch, WebSearch, Agent, AskUserQuestion, Glob, Grep
 ---
 
 # 台股財報分析（精簡雙檔版）
@@ -43,20 +43,11 @@ S1–S6 僅交付各自 Handoff，不撰寫成品散文。
 
 ## Step 3：S7 撰寫讀者版與階段性字數檢查
 
-讀取 `reference/s7-synthesis.md`、`reference/s7-concise-addendum.md`、`reference/concise-report-spec.md` 及 `reference/reader-report-budget.md`，依 `templates/final_report_template.md` 撰寫。
+讀取 `reference/s7-synthesis.md`、`reference/concise-report-spec.md` 及 `reference/reader-report-budget.md`，依 `templates/final_report_template.md` 撰寫。
 
 讀者版必須包含評等摘要、執行摘要、公司、產業、競爭、同業、財務、估值、投資論點、主要風險、稽核檔連結、資料缺口摘要及參考資料。正文不出現 Agent、S1–S7、Handoff、Evidence Curator、Red Team、交鋒或內部複核過程。
 
-**分四個階段逐步撰寫並計數**。每一階段完成後先保存草稿，再執行對應命令；不可等全文完成才第一次計數：
-
-```bash
-python3 scripts/report_char_budget.py --report outputs/[report].md --stage 1
-python3 scripts/report_char_budget.py --report outputs/[report].md --stage 2
-python3 scripts/report_char_budget.py --report outputs/[report].md --stage 3
-python3 scripts/report_char_budget.py --report outputs/[report].md --stage 4
-```
-
-階段內容及累計目標依 `reference/reader-report-budget.md`。計數包含標題、Markdown 標記、表格符號、標點與換行；不含「參考資料」標題及其後的參考資料清單。每章配置是軟性規劃值，計數工具只提醒偏離，不會截斷文字或阻止交付。
+**分四個階段逐步撰寫並計數**。每一階段完成後先保存草稿，再執行 `scripts/report_char_budget.py --report outputs/[report].md --stage N`（N = 1–4）；不可等全文完成才第一次計數。階段內容、累計目標與完整指令見 `reference/reader-report-budget.md`。計數包含標題、Markdown 標記、表格符號、標點與換行；不含「參考資料」標題及其後的參考資料清單。每章配置是軟性規劃值，計數工具只提醒偏離，不會截斷文字或阻止交付。
 
 若累計超出階段目標，先檢查是否有重複敘述、背景過度鋪陳或同一結論多次表達；若低於目標，檢查指定分析是否完整，不可為補字加入空泛文字。不得因任何單章預算而刪除必要內容。
 
@@ -78,17 +69,12 @@ python3 scripts/report_char_budget.py --report outputs/[report].md --stage 4
 
 ## Step 6：最終字數警示與品質檢查
 
-完成兩份文件後，先檢查最終分章配置及總字數：
+完成兩份文件後，依序執行最終字數檢查、雙檔驗證與數字一致性檢查（完整指令見 `reference/s7-synthesis.md` Step 4）：
 
 ```bash
 python3 scripts/report_char_budget.py --report outputs/[report].md
-```
-
-再執行雙檔與數字驗證：
-
-```bash
-python3 scripts/validate_equity_report.py --report [report.md] --audit [audit.md]
-python3 scripts/check_number_consistency.py --report [report.md] --audit [audit.md]
+python3 scripts/validate_equity_report.py --report outputs/[report].md --audit outputs/[audit].md
+python3 scripts/check_number_consistency.py --report outputs/[report].md --audit outputs/[audit].md
 ```
 
 - 正文在 6,000–8,000 字元：記錄最終總數及章節分配。

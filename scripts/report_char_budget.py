@@ -40,8 +40,11 @@ SECTION_ALERT_RATIO = 0.30
 CHECKPOINT_ALERT_RATIO = 0.25
 
 
+BIBLIOGRAPHY_HEADING_RE = re.compile(r"(?m)^##[ \t]+(?:\d+[.、][ \t]*)?參考資料[ \t]*$")
+
+
 def report_body(text: str) -> str:
-    match = re.search(r"(?m)^##[ \t]+(?:\d+[.、][ \t]*)?參考資料[ \t]*$", text)
+    match = BIBLIOGRAPHY_HEADING_RE.search(text)
     return text[:match.start()] if match else text
 
 

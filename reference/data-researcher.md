@@ -4,7 +4,7 @@ S1～S6 共用的底層資料蒐集引擎。只負責「拿資料＋交叉驗證
 
 ## 質化資訊（產業動態、競爭者新聞、法說會重點）
 
-用現有的 `web-search-agent`：讀取 `~/.claude/agents/web-search-agent.md`，依場景載入對應搜尋模組（`~/.claude/agents/web-search-modules/`）。財經場景多半對應 `general-web.md`（產業新聞、法說會、部落格分析）；若題目涉及學術/科學驅動的技術破壞風險（如製程、新藥），改讀 `academic-papers.md`。
+優先用外部的 `web-search-agent`（可選，本 repo 不附；環境沒有時，直接用 WebSearch／WebFetch 依同樣流程查證）：讀取 `~/.claude/agents/web-search-agent.md`，依場景載入對應搜尋模組（`~/.claude/agents/web-search-modules/`）。財經場景多半對應 `general-web.md`（產業新聞、法說會、部落格分析）；若題目涉及學術/科學驅動的技術破壞風險（如製程、新藥），改讀 `academic-papers.md`。
 
 ## 量化數字（營收、EPS、毛利率、估值乘數、股價）
 
@@ -15,7 +15,7 @@ S1～S6 共用的底層資料蒐集引擎。只負責「拿資料＋交叉驗證
 用 `scripts/cross_validate_tw_data.py` 呼叫 FinMind 公開 API：
 
 ```bash
-python3 ~/.claude/skills/equity-research-tw-concise/scripts/cross_validate_tw_data.py fetch \
+python3 scripts/cross_validate_tw_data.py fetch \
   --stock_id 2330 --dataset TaiwanStockFinancialStatements --start_date 2023-01-01
 ```
 
@@ -70,7 +70,7 @@ curl -s "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci" \
 用 `cross_validate_tw_data.py compare` 比對兩個來源的同一數字：
 
 ```bash
-python3 ~/.claude/skills/equity-research-tw-concise/scripts/cross_validate_tw_data.py compare \
+python3 scripts/cross_validate_tw_data.py compare \
   --value_a 225221263000 --value_b 225200000000 --tolerance 0.02
 ```
 

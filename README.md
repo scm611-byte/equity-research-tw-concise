@@ -25,12 +25,7 @@
 
 每完成一個撰寫階段，執行一次計數：
 
-```bash
-python3 scripts/report_char_budget.py --report outputs/[report].md --stage 1
-python3 scripts/report_char_budget.py --report outputs/[report].md --stage 2
-python3 scripts/report_char_budget.py --report outputs/[report].md --stage 3
-python3 scripts/report_char_budget.py --report outputs/[report].md --stage 4
-```
+每階段以 `--stage 1`～`--stage 4` 執行，指令見 `reference/reader-report-budget.md`。
 
 最終雙檔驗證會再次列出每章實際字元數、配置偏離提醒，以及總正文是否低於 6,000 或高於 8,000 字元；高於 8,000 時會列出精確超標字元數。超標警示不會自動截斷報告，也不單獨使驗證失敗。先刪除重複敘述與一般性背景；若仍超標，保留必要內容並在稽核檔說明原因，不可犧牲分析完整性。
 
@@ -44,7 +39,8 @@ python3 scripts/report_char_budget.py --report outputs/[report].md --stage 4
 - `reference/reader-report-budget.md`：分章節字數配置、四個階段目標及篇幅取捨原則。
 - `templates/final_report_template.md`：讀者版模板。
 - `templates/audit_report_template.md`：獨立稽核檔模板，含正文篇幅管理紀錄。
-- `reference/`：Data Researcher、Evidence Curator、Red Team、S1–S6 Handoff、S7 規則。
+- `reference/`：Data Researcher、Evidence Curator、Red Team、S1–S6 Handoff、S7 規則（`s7-synthesis.md`）及維護筆記（`s7-maintenance-notes.md`）。
+- `examples/`：台達電（2308）雙檔範例與測試紀錄；實際產出寫入 `outputs/`（已 gitignore）。
 - `scripts/report_char_budget.py`：階段性與最終分章字數計算。
 - `scripts/`：數據交叉驗證、雙檔報告驗證、數字一致性及公式覆算。
 - `comparison/`：v4.3.4 規則本體及評分指令包唯讀原文。
@@ -58,10 +54,12 @@ python3 scripts/check_number_consistency.py --report outputs/[report].md --audit
 
 ## 安裝
 
+以下以 Claude Code 的 `~/.claude/skills/` 為例；其他工具請改放到對應的 skills 目錄。文件內所有腳本路徑都相對於本專案根目錄。
+
 ```bash
 git clone https://github.com/scm611-byte/equity-research-tw-concise.git ~/.claude/skills/equity-research-tw-concise
 ```
 
 ## 與原專案的關係
 
-本 Repository 是獨立衍生版本。本次變更只寫入 `scm611-byte/equity-research-tw-concise`，原始 `scm611-byte/equity-research-tw` 不會被本版本修改。
+本 Repository 由 `equity-research-tw` 獨立衍生，兩者互不影響。

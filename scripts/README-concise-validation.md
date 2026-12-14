@@ -6,12 +6,7 @@
 
 分章節預算及四個階段目標詳見 `reference/reader-report-budget.md`。每完成一階段，先保存讀者版草稿，再執行：
 
-```bash
-python3 scripts/report_char_budget.py --report outputs/[report].md --stage 1
-python3 scripts/report_char_budget.py --report outputs/[report].md --stage 2
-python3 scripts/report_char_budget.py --report outputs/[report].md --stage 3
-python3 scripts/report_char_budget.py --report outputs/[report].md --stage 4
-```
+每階段指令（`--stage 1`～`--stage 4`）見 `reference/reader-report-budget.md`。
 
 此工具會列出截至所選階段的累計實際字元數、配置目標與章節實際／目標字元數。階段差距及單章配置偏離只屬提醒，不會自動截字或使流程失敗。
 

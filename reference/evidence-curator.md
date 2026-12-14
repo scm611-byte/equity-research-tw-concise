@@ -10,7 +10,7 @@ S1～S6 全部完成後才啟動。負責把六份 Handoff 彙整成一個乾淨
 
 ## Step 1：彙整 Evidence Pool
 
-把六份 Handoff 的 Source Notes（`[MKT-x]` `[COMP-x]` `[PEER-x]` `[FIN-x]` `[VAL-x]` `[THESIS-x]`）彙整成一份清單。可借用既有的證據儲存工具：
+把六份 Handoff 的 Source Notes（`[MKT-x]` `[COMP-x]` `[PEER-x]` `[FIN-x]` `[VAL-x]` `[THESIS-x]`）彙整成一份清單。可借用外部的證據儲存工具（**可選，本 repo 不附**；若環境沒有 `deep-research` skill，改在 Evidence Pool 手動編號 source_id 即可）：
 
 ```bash
 python3 ~/.claude/skills/deep-research/scripts/citation_manager.py init-run --out-dir [本次案件資料夾] --query "[公司] 財報分析" --mode standard
@@ -23,7 +23,7 @@ python3 ~/.claude/skills/deep-research/scripts/citation_manager.py register-sour
 
 ## Step 2：數字驗證（擴充既有工具，不只驗證文字引用）
 
-既有的 `~/.claude/skills/deep-research/scripts/verify_claim_support.py` 與 `source_evaluator.py` 是設計給「文字 claim」用的。在這裡擴充驗證範圍到數字：
+外部 `deep-research` skill 的 `verify_claim_support.py` 與 `source_evaluator.py`（可選、本 repo 不附）是設計給「文字 claim」用的。在這裡擴充驗證範圍到數字：
 
 1. 掃描六份 Handoff 裡所有標「單一來源，未交叉驗證」的數字 → 逐項評估是否為報告的關鍵數字（會被 S5 估值或 S6 論點引用）。若是關鍵數字但未交叉驗證，**退回給對應的 S 模組補做交叉驗證**，不要讓它直接流入 S7。
 2. 掃描標「FinMind+finlab 不一致，已用 TWSE/TPEx OpenAPI 或 MOPS 仲裁」的項目 → 確認 Handoff 裡有記下三個數字（FinMind／finlab／官方仲裁來源）與最終採用值，缺記錄的視為未完成驗證，退回。

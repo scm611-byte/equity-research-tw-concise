@@ -9,7 +9,14 @@ import re
 import sys
 from pathlib import Path
 
-from report_char_budget import SECTION_ALERT_RATIO, SECTION_BUDGETS, count_sections, section_status
+from report_char_budget import (
+    BIBLIOGRAPHY_HEADING_RE,
+    SECTION_ALERT_RATIO,
+    SECTION_BUDGETS,
+    count_sections,
+    report_body,
+    section_status,
+)
 
 REPORT_SECTIONS = [
     "評等摘要", "執行摘要", "公司概況", "市場與產業展望", "競爭地位",
@@ -25,8 +32,9 @@ AUDIT_SECTIONS = [
 ]
 PLACEHOLDER_PATTERNS = [
     r"\bTBD\b", r"\bTODO\b", r"內容過長省略", r"\.\.\.\(略\)", r"\[待補\]",
-    r"\[\d+-\d+\]\s*其餘略", r"待.{0,12}填入", r"待.{0,15}完成後",
-    r"待.{0,15}審查完成", r"待.{0,15}複核完成",
+    r"\[\d+-\d+\]\s*其餘略",
+    # 只抓括號包住的「待…填入／補上」殼層，不誤判「待法規審查完成後再進入市場」這類正常敘述
+    r"[（(\[【]\s*待[^）)\]】]{0,30}(?:填入|補上|補入|補充)",
     r"\[(?:公司名稱|股票代號|YYYY-MM-DD|audit_filename)[^\]]*\]",
 ]
 MIN_SECTION_BODY_CHARS = 150
@@ -42,8 +50,29 @@ def read_text(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
-def check_sections(text: str, required):
-    return [name for name in required if name not in text]
+HEADING_RE = re.compile(r"(?m)^(#{1,6})[ \t]+(.+?)[ \t]*$")
+TITLE_SEPARATORS = "：:（( \t｜|—-"
+
+
+def title_matches(title: str, name: str) -> bool:
+    """標題（去除編號後）等於章節名，或章節名後緊接分隔符。
+
+    「財務分析」可匹配「財務分析」「財務分析：近五年」，
+    但不匹配「附註：財務分析參考口徑」或「財務分析參考口徑」。
+    """
+    title = re.sub(r"^\d+[.、][ \t]*", "", title.strip())
+    if title == name:
+        return True
+    return title.startswith(name) and title[len(name)] in TITLE_SEPARATORS
+
+
+def check_sections(text: str, required, levels=range(1, 7)):
+    """只看 Markdown 標題行，不再以整份文字的子字串判斷章節是否存在。"""
+    headings = [(len(m.group(1)), m.group(2)) for m in HEADING_RE.finditer(text)]
+    return [
+        name for name in required
+        if not any(level in levels and title_matches(title, name) for level, title in headings)
+    ]
 
 
 def check_placeholders(text: str):
@@ -51,7 +80,7 @@ def check_placeholders(text: str):
 
 
 def bibliography_match(text: str):
-    match = re.search(r"(?m)^##\s+(?:\d+\.\s*)?參考資料\s*$", text)
+    match = BIBLIOGRAPHY_HEADING_RE.search(text)
     if not match:
         return None, None, "找不到「參考資料」二級標題"
     body, bibliography = text[:match.start()], text[match.end():]
@@ -61,7 +90,7 @@ def bibliography_match(text: str):
 
 
 def bibliography_urls(text: str):
-    match = re.search(r"(?m)^##\s+(?:\d+\.\s*)?參考資料\s*$", text)
+    match = BIBLIOGRAPHY_HEADING_RE.search(text)
     if not match:
         return []
     bibliography = re.split(r"(?m)^##\s+", text[match.end():], maxsplit=1)[0]
@@ -77,9 +106,10 @@ def section_body(text: str, heading: str) -> str:
     start = None
     level = None
     for i, line in enumerate(lines):
-        if line.lstrip().startswith("#") and heading in line:
+        m = HEADING_RE.match(line)
+        if m and title_matches(m.group(2), heading):
             start = i
-            level = len(line) - len(line.lstrip("#"))
+            level = len(m.group(1))
             break
     if start is None:
         return ""
@@ -181,9 +211,7 @@ def process_language_leakage(report_text: str):
 
 
 def body_char_count(report_text: str):
-    match = re.search(r"(?m)^##\s+(?:\d+\.\s*)?參考資料\s*$", report_text)
-    body = report_text[:match.start()] if match else report_text
-    return len(body)
+    return len(report_body(report_text))
 
 
 def main():
@@ -201,7 +229,7 @@ def main():
     report_text, audit_text = read_text(report_path), read_text(audit_path)
     errors, warnings = [], []
 
-    report_missing = check_sections(report_text, REPORT_SECTIONS)
+    report_missing = check_sections(report_text, REPORT_SECTIONS, levels=(2,))
     audit_missing = check_sections(audit_text, AUDIT_SECTIONS)
     if report_missing:
         errors.append("讀者版缺少必要章節：" + "、".join(report_missing))

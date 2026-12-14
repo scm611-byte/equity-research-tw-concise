@@ -8,14 +8,14 @@
 
 # Agent 3：Red Team Reviewer（紅隊／對抗性複核代理）
 
-在 S7 完成報告初稿後、進入品質把關（s7-synthesis.md Step 3）之前啟動。**必須用 Task 工具 spawn 全新的 agent 執行**，不可由寫初稿的同一個 context 自己審自己——這是本階段存在的唯一理由：同一個 context 自我審查有確認偏誤（傾向認為自己剛寫的東西是對的），獨立的全新 context 沒有這個包袱，才能真正發揮「多代理」相對於「單一 LLM 自我檢查」的結構性優勢。
+在 S7 完成報告初稿後、進入品質把關（s7-synthesis.md Step 3）之前啟動。**必須用 Agent 工具 spawn 全新的 agent 執行**，不可由寫初稿的同一個 context 自己審自己——這是本階段存在的唯一理由：同一個 context 自我審查有確認偏誤（傾向認為自己剛寫的東西是對的），獨立的全新 context 沒有這個包袱，才能真正發揮「多代理」相對於「單一 LLM 自我檢查」的結構性優勢。
 
 ## 啟動方式
 
-用 Task 工具 spawn（subagent_type 建議用 `general-purpose`），只給它兩份輸入，**不給它報告是怎麼寫出來的過程**：
+用 Agent 工具 spawn（subagent_type 建議用 `general-purpose`），只給它兩份輸入，**不給它報告是怎麼寫出來的過程**：
 
 ```
-Task(subagent_type="general-purpose", prompt="""
+Agent(subagent_type="general-purpose", prompt="""
 你是紅隊審查員，任務是找出這份股票分析報告初稿的弱點，不是幫忙潤飾或稱讚。
 你只能看到以下兩份資料，看不到、也不需要知道報告是怎麼寫出來的：
 (1) 報告初稿全文
@@ -25,7 +25,7 @@ Task(subagent_type="general-purpose", prompt="""
 
 [Evidence Pool]
 
-依照 ~/.claude/skills/equity-research-tw-concise/reference/red-team-agent.md 的「審查框架」章節
+依照本專案 reference/red-team-agent.md 的「審查框架」章節
 逐項執行審查，輸出「紅隊挑戰清單」，格式見該檔案「輸出格式」章節。
 """)
 ```

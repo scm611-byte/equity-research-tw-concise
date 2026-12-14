@@ -52,14 +52,6 @@
 
 ## 驗證方式
 
-```bash
-python3 scripts/report_char_budget.py --report outputs/[report].md --stage 1
-python3 scripts/report_char_budget.py --report outputs/[report].md --stage 2
-python3 scripts/report_char_budget.py --report outputs/[report].md --stage 3
-python3 scripts/report_char_budget.py --report outputs/[report].md --stage 4
-python3 scripts/report_char_budget.py --report outputs/[report].md
-python3 scripts/validate_equity_report.py --report outputs/[report].md --audit outputs/[audit].md
-python3 scripts/check_number_consistency.py --report outputs/[report].md --audit outputs/[audit].md
-```
+指令見 `reference/s7-synthesis.md` Step 4（最終驗證）與 `reference/reader-report-budget.md`（四階段計數）。
 
-`validate_equity_report.py` 必須同時接收 `--report` 與 `--audit`，列出讀者版總字數及分章預算偏離。超標僅警示，不單獨造成驗證失敗。 `check_number_consistency.py` 使用 `--report` 做正文同指標一致性，並使用 `--audit` 把兩檔的公式合併覆算。兩檔均須檢查引用與參考資料可追溯性。
+`validate_equity_report.py` 必須同時接收 `--report` 與 `--audit`，列出讀者版總字數及分章預算偏離，超標僅警示。`check_number_consistency.py` 以 `--report` 做正文同指標一致性，並以 `--audit` 把兩檔公式合併覆算。兩檔均須檢查引用與參考資料可追溯性。
