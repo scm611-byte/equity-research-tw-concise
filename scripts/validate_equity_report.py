@@ -281,7 +281,7 @@ def main():
     print(f"時效稽核表／紅隊挑戰清單: {'PASS' if not freshness_redteam_missing else 'FAIL'}")
     print(f"正文流程用語洩漏檢查: {'PASS' if not process_leakage else 'FAIL'}")
 
-    if word_count > 10000:
+    if body_char_count > 10000:
         warnings.append("正文超過 10,000 字元，已高於本精簡版 6,000–8,000 字元目標；請優先刪除重複敘述，"
                         "但不得刪除必要分析、v4.3.4 評分證據或查證紀錄。")
 
