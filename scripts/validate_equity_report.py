@@ -202,8 +202,10 @@ def check_process_language_leakage(text: str):
 
 
 def check_word_count(text: str):
-    """只計正文；資料完整性附錄與參考資料不納入 6,000–8,000 字元目標。"""
-    appendix_match = re.search(r"(?m)^##\s+(?:\d+\.\s*)?(?:資料完整性與查證紀錄|資料完整性與查證紀錄)\s*$", text)
+    """估算正文長度；查證紀錄附錄與參考資料不納入篇幅目標。"""
+    appendix_match = re.search(
+        r"(?m)^##\\s+(?:\\d+\\.\\s*)?資料完整性與查證紀錄\\s*$", text
+    )
     if appendix_match:
         text = text[:appendix_match.start()]
     cjk = len(re.findall(r"[一-鿿]", text))
@@ -212,13 +214,7 @@ def check_word_count(text: str):
 
 
 def check_body_char_count(text: str):
-    """只統計查證附錄之前的正文；6,000–8,000 為寫作目標，不是刪除證據的硬上限。"""
-    body = text.split("## 資料完整性與查證紀錄", 1)[0]
-    return len(body)
-
-
-def check_body_char_count(text: str):
-    """Count only the reader-facing body before the audit appendix; this is an advisory target."""
+    """統計查證紀錄附錄之前的正文原始字元數；6,000–8,000 為目標而非硬上限。"""
     body = text.split("## 資料完整性與查證紀錄", 1)[0]
     return len(body)
 
