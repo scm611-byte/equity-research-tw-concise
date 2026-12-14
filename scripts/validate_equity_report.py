@@ -156,7 +156,7 @@ def check_budget_record(audit_text: str):
             if cells and cells[0] == "最終正文":
                 final_row = cells
                 break
-    if not final_row or len(final_row) < 5 or not re.fullmatch(r"[\d,]+", final_row[4]):
+    if not final_row or len(final_row) < 3 or not re.fullmatch(r"[\d,]+", final_row[2].replace("*", "")):
         errors.append("正文篇幅管理紀錄缺少最終正文實際字元數")
     return errors
 
