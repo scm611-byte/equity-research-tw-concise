@@ -42,7 +42,7 @@ S1–S6 僅產出各自 Handoff，不撰寫成品散文；S7 才撰寫報告。
 
 ## Step 3：S7 撰寫精簡正文
 
-先讀取 `reference/s7-synthesis.md`、`reference/s7-concise-addendum.md`、`reference/s7-concise-addendum.md` 與 `reference/concise-report-spec.md`，再依 `templates/final_report_template.md` 寫作。正文以決策所需資訊為核心，避免同一數據在多章重複敘述：
+先讀取 `reference/s7-synthesis.md`、`reference/s7-concise-addendum.md` 與 `reference/concise-report-spec.md`，再依 `templates/final_report_template.md` 寫作。正文以決策所需資訊為核心，避免同一數據在多章重複敘述：
 - 摘要先交代評等、目標價、現價/上下行空間、投資結論與關鍵風險。
 - 公司與產業、競爭與同業、財務趨勢各保留能支撐結論的事實。
 - 估值需有方法、假設、三情境與可覆算的數字代入算式。
