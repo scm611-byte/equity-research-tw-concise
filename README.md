@@ -23,7 +23,7 @@
 - `templates/final_report_template.md`：正文與 A–F 稽核附錄模板。
 - `reference/`：Data Researcher、Evidence Curator、Red Team、S1–S6 Handoff。
 - `scripts/`：數據交叉驗證、報告驗證、跨章節數字一致性檢查。
-- `comparison/`：v4.3.4 規則本體原文（唯讀評分依據）。
+- `comparison/`：v4.3.4 規則本體原文（唯讀評分依據）及完整評分指令包。
 - `reference/concise-report-spec.md`：正文篇幅與五構面評分證據的不可刪減規格。
 - `reference/s7-concise-addendum.md`：S7 正文精簡、附錄保留與定稿後覆核的補充規則。
 - `reference/s7-concise-addendum.md`：S7 精簡報告附加規則。
