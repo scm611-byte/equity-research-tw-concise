@@ -44,6 +44,9 @@ PLACEHOLDER_PATTERNS = [
     r"\bTBD\b", r"\bTODO\b", r"內容過長省略", r"\.\.\.\(略\)", r"\[待補\]",
     r"\[\d+-\d+\]\s*其餘略",
     r"待.{0,12}填入", r"待.{0,15}完成後", r"待.{0,15}審查完成", r"待.{0,15}複核完成",
+    r"\[(?:公司名稱|股票代號|YYYY-MM-DD|上市／上櫃|TWD／其他)[^\]]*\]",
+    r"\[(?:約\s*300|營運模式|市場規模|競爭優勢|同業名單|近\s*3|估值方法|至少呈現|核心論點|依 v4|列出|逐項|逐筆)[^\]]*\]",
+    r"\[(?!\d+\]|(?:MKT|COMP|PEER|FIN|VAL|THESIS)-\d+\])[^\]\n]{12,}\]",
 ]
 
 # 2330 案例（第三批財報，2026-08）實測發現的漏洞：check_freshness_and_redteam() 舊版只檢查
@@ -271,7 +274,7 @@ def main():
     print("=" * 60)
     print(f"VALIDATING EQUITY REPORT: {path.name}")
     print("=" * 60)
-    print(f"全文估算字數（含查證附錄）: {word_count}")
+    print(f"正文估算字數（不含查證附錄）: {word_count}")
     print(f"正文字元數（不含查證附錄）: {body_char_count}（目標 6,000–8,000；非硬性上限）")
     print(f"章節檢查: {'PASS' if not missing_sections else 'FAIL'}")
     print(f"佔位符檢查: {'PASS' if not placeholder_hits else 'FAIL'}")
