@@ -126,6 +126,22 @@ def _section_body_after(text: str, heading_substr: str) -> str:
     return "\n".join(body_lines)
 
 
+def _has_nonempty_table_data_row(section: str) -> bool:
+    """確認表格除標題/分隔列外，至少有一列實際資料。"""
+    lines = [line.strip() for line in section.splitlines() if line.strip().startswith("|")]
+    header_seen = False
+    for line in lines:
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if cells and all(re.fullmatch(r":?-{3,}:?", cell) for cell in cells):
+            continue
+        if not header_seen:
+            header_seen = True
+            continue
+        if any(cells):
+            return True
+    return False
+
+
 def check_freshness_and_redteam(text: str):
     """Agent 2（時效稽核表，Evidence Curator Step 4）與 Agent 3（紅隊挑戰清單）的產出是否確實附入報告，
     且底下要有真正的內容，不能只有標題字串本身就判定過關（見上方 2330 案例說明）。"""
@@ -134,10 +150,13 @@ def check_freshness_and_redteam(text: str):
     freshness_body = _section_body_after(text, "時效稽核表")
     if "時效稽核表" not in text:
         missing.append("時效稽核表（Agent 2 Evidence Curator · Step 4 時效性掃描產出，應在「資料完整性與查證紀錄」章節）")
-    elif len(freshness_body.strip()) < MIN_SECTION_BODY_CHARS or "|" not in freshness_body:
+    elif (
+        len(freshness_body.strip()) < MIN_SECTION_BODY_CHARS
+        or not _has_nonempty_table_data_row(freshness_body)
+    ):
         missing.append(
-            f"時效稽核表標題存在，但底下內文過短或缺少表格（{len(freshness_body.strip())} 字，"
-            f"需 ≥{MIN_SECTION_BODY_CHARS} 字且含 markdown 表格），疑似空殼／未真正執行時效性掃描"
+            f"時效稽核表須有實際資料列（包含「無時效敏感數字」的明確聲明列）；"
+            f"目前內文 {len(freshness_body.strip())} 字，疑似空表或未完成時效性掃描"
         )
 
     redteam_body = _section_body_after(text, "紅隊挑戰清單")
