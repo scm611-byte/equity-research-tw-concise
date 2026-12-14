@@ -203,21 +203,16 @@ def check_process_language_leakage(text: str):
 
 def check_word_count(text: str):
     """估算正文長度；查證紀錄附錄與參考資料不納入篇幅目標。"""
-    appendix_match = re.search(
-        r"(?m)^##\s+(?:\d+\.\s*)?資料完整性與查證紀錄\s*$", text
-    )
-    if appendix_match:
-        text = text[:appendix_match.start()]
-    cjk = len(re.findall(r"[一-鿿]", text))
-    latin = len(re.findall(r"[A-Za-z0-9]+", text))
+    body = text.split("## 資料完整性與查證紀錄", 1)[0]
+    cjk = len(re.findall(r"[一-鿿]", body))
+    latin = len(re.findall(r"[A-Za-z0-9]+", body))
     return cjk + latin
 
 
 def check_body_char_count(text: str):
-    """統計查證紀錄附錄之前的正文原始字元數；6,000–8,000 為目標而非硬上限。"""
+    """統計查證紀錄附錄之前的正文字元數；6,000–8,000 為目標而非硬上限。"""
     body = text.split("## 資料完整性與查證紀錄", 1)[0]
     return len(body)
-
 
 def main():
     parser = argparse.ArgumentParser()
@@ -281,9 +276,10 @@ def main():
     print(f"時效稽核表／紅隊挑戰清單: {'PASS' if not freshness_redteam_missing else 'FAIL'}")
     print(f"正文流程用語洩漏檢查: {'PASS' if not process_leakage else 'FAIL'}")
 
-    if body_char_count > 10000:
-        warnings.append("正文超過 10,000 字元，已高於本精簡版 6,000–8,000 字元目標；請優先刪除重複敘述，"
-                        "但不得刪除必要分析、v4.3.4 評分證據或查證紀錄。")
+    if body_char_count < 6000:
+        warnings.append("正文低於 6,000 字元目標；請檢查是否遺漏必要分析或評分所需內容。")
+    elif body_char_count > 8000:
+        warnings.append("正文超過 8,000 字元目標；可刪除重複敘述，但不得刪除必要分析或 v4.3.4 評分證據。")
 
     print()
     if errors:
