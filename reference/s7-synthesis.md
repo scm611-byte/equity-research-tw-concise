@@ -101,3 +101,14 @@ python3 scripts/check_number_consistency.py --report [report.md]
 6. **不可犧牲可追溯性**：每一個查證結論應可由附錄追溯到報告主張、來源名稱、來源日期、URL、查證值及判定。精簡只縮短敘述，不縮減證據鏈。
 
 品質把關仍須執行本文件 Step 3 的全部檢查清單、`scripts/validate_equity_report.py` 與 `scripts/check_number_consistency.py`。正文篇幅提示不作驗證失敗條件；其餘既有品質閘門不得因精簡版而移除。
+
+
+---
+
+## 本精簡版附加規則（優先適用）
+
+本 Repository 的報告正文目標為 6,000–8,000 字元，不含「資料完整性與查證紀錄」及「參考資料」；這是閱讀效率目標，不是硬性上限。正文不得因追求字數而犧牲評分證據。具體規則見 `reference/concise-report-spec.md` 與 `reference/s7-concise-addendum.md`。
+
+最終報告使用 `templates/final_report_template.md`。完整查證附錄必須與正文放在同一 Markdown。C1–C10、邏輯固定掃描、D1–D5、V1–V8、整體品質 Q 構面均依 v4.3.4 原文；V6/V7 全查、V8 算式覆算，N/A／查證未果區分、嚴重度與扣分均不得縮減或改寫。附錄表格化僅改變呈現方式，不得刪除任何待查主張、具名公司、矛盾掃描位置、紅隊挑戰或來源版本。
+
+精簡版紅隊審查依 `reference/red-team-agent.md` 執行完整五類測試，包含算術覆算。初稿被修改或採納挑戰後，必須再次檢查新加入的數字、公式和跨章節一致性。正文只呈現最終分析結論；內部流程與複核處理結果留在查證附錄。
