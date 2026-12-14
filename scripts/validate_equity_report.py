@@ -202,7 +202,7 @@ def check_process_language_leakage(text: str):
 
 def check_word_count(text: str):
     """只計正文；資料完整性附錄與參考資料不納入 6,000–8,000 字元目標。"""
-    appendix_match = re.search(r"(?m)^##\\s+(?:\\d+\\.\\s*)?資料完整性與查證附錄\\s*$", text)
+    appendix_match = re.search(r"(?m)^##\\s+(?:\\d+\\.\\s*)?(?:資料完整性與查證附錄|資料完整性與查證紀錄)\\s*$", text)
     if appendix_match:
         text = text[:appendix_match.start()]
     cjk = len(re.findall(r"[一-鿿]", text))
