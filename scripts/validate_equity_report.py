@@ -275,7 +275,7 @@ def main():
     print("=" * 60)
     print(f"VALIDATING EQUITY REPORT: {path.name}")
     print("=" * 60)
-    print(f"正文估算字數（不含查證附錄）: {word_count}")
+    print(f"全文估算字數（含查證附錄）: {word_count}")
     print(f"正文字元數（不含查證附錄）: {body_char_count}（目標 6,000–8,000；非硬性上限）")
     print(f"章節檢查: {'PASS' if not missing_sections else 'FAIL'}")
     print(f"佔位符檢查: {'PASS' if not placeholder_hits else 'FAIL'}")
