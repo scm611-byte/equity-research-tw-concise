@@ -216,6 +216,12 @@ def check_body_char_count(text: str):
     return len(body)
 
 
+def check_body_char_count(text: str):
+    """Count only the reader-facing body before the audit appendix; this is an advisory target."""
+    body = text.split("## 資料完整性與查證紀錄", 1)[0]
+    return len(body)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--report", required=True)
