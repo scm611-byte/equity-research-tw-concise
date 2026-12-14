@@ -58,7 +58,7 @@ python3 scripts/report_char_budget.py --report outputs/[report].md --stage 3
 python3 scripts/report_char_budget.py --report outputs/[report].md --stage 4
 ```
 
-`--stage N` 顯示截至 N 階段的累計實際字元數、累計配置目標及各章實際／目標字元數。階段差距超過 25% 時只發出提醒，不能取代對內容完整性的判斷。
+`--stage N` 同時顯示該階段本身的實際字元數與配置目標、截至該階段的累計實際字元數與累計配置目標，以及各章實際／目標字元數。階段差距超過 25% 時只發出提醒，不能取代對內容完整性的判斷。
 
 ## 最終字數警示與處理順序
 
