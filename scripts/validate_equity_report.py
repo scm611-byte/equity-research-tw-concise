@@ -204,7 +204,7 @@ def check_process_language_leakage(text: str):
 def check_word_count(text: str):
     """估算正文長度；查證紀錄附錄與參考資料不納入篇幅目標。"""
     appendix_match = re.search(
-        r"(?m)^##\\s+(?:\\d+\\.\\s*)?資料完整性與查證紀錄\\s*$", text
+        r"(?m)^##\s+(?:\d+\.\s*)?資料完整性與查證紀錄\s*$", text
     )
     if appendix_match:
         text = text[:appendix_match.start()]
