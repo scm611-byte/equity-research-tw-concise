@@ -125,6 +125,42 @@ def check_freshness_redteam(audit_text: str):
     return errors
 
 
+def check_budget_record(audit_text: str):
+    errors = []
+    body = section_body(audit_text, "正文篇幅管理紀錄")
+    if not body.strip():
+        return ["稽核檔缺少正文篇幅管理紀錄"]
+
+    rows = {}
+    for line in body.splitlines():
+        if not line.strip().startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if cells and re.fullmatch(r"Stage [1-4]", cells[0]):
+            rows[cells[0]] = cells
+
+    for stage in range(1, 5):
+        label = f"Stage {stage}"
+        cells = rows.get(label)
+        if not cells or len(cells) < 6:
+            errors.append(f"正文篇幅管理紀錄缺少 {label} 的完整資料列")
+            continue
+        for column, field in [(2, "本階段實際字元數"), (3, "本階段配置"), (4, "累計實際字元數"), (5, "累計配置")]:
+            if not re.fullmatch(r"[\\d,]+", cells[column]):
+                errors.append(f"正文篇幅管理紀錄 {label} 缺少有效的{field}")
+
+    final_row = None
+    for line in body.splitlines():
+        if line.strip().startswith("|"):
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if cells and cells[0] == "最終正文":
+                final_row = cells
+                break
+    if not final_row or len(final_row) < 5 or not re.fullmatch(r"[\\d,]+", final_row[4]):
+        errors.append("正文篇幅管理紀錄缺少最終正文實際字元數")
+    return errors
+
+
 def check_report_audit_link(report_text: str, audit_path: Path):
     if "稽核檔案" not in report_text:
         return "讀者版缺少稽核檔案連結章節"
@@ -194,6 +230,8 @@ def main():
 
     freshness_errors = check_freshness_redteam(audit_text)
     errors.extend(freshness_errors)
+    budget_record_errors = check_budget_record(audit_text)
+    errors.extend(budget_record_errors)
 
     leakage = process_language_leakage(report_text)
     if leakage:
@@ -216,6 +254,7 @@ def main():
     print(f"兩檔連結：{'PASS' if not link_error else 'FAIL'}")
     print(f"兩檔引用與 URL：{'PASS' if not any('參考資料' in e or '引用' in e for e in errors) else 'FAIL'}")
     print(f"時效稽核表／紅隊清單：{'PASS' if not freshness_errors else 'FAIL'}")
+    print(f"稽核檔正文篇幅管理紀錄：{'PASS' if not budget_record_errors else 'FAIL'}")
     print(f"讀者版流程用語：{'PASS' if not leakage else 'FAIL'}")
 
     if body_chars < 6000:
