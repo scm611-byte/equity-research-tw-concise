@@ -196,6 +196,12 @@ def check_word_count(text: str):
     return cjk + latin
 
 
+def check_body_char_count(text: str):
+    """只統計查證附錄之前的正文；6,000–8,000 為寫作目標，不是刪除證據的硬上限。"""
+    body = text.split("## 資料完整性與查證紀錄", 1)[0]
+    return len(body)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--report", required=True)
@@ -244,11 +250,13 @@ def main():
         )
 
     word_count = check_word_count(text)
+    body_char_count = check_body_char_count(text)
 
     print("=" * 60)
     print(f"VALIDATING EQUITY REPORT: {path.name}")
     print("=" * 60)
-    print(f"約字數: {word_count}")
+    print(f"全文估算字數: {word_count}")
+    print(f"正文字元數（不含查證附錄）: {body_char_count}（目標 6,000–8,000；非硬性上限）")
     print(f"章節檢查: {'PASS' if not missing_sections else 'FAIL'}")
     print(f"佔位符檢查: {'PASS' if not placeholder_hits else 'FAIL'}")
     print(f"引用/參考資料對應: {'PASS' if not (biblio_err or missing_biblio) else 'FAIL'}")
