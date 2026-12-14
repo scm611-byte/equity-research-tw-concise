@@ -15,7 +15,7 @@ S1～S6 共用的底層資料蒐集引擎。只負責「拿資料＋交叉驗證
 用 `scripts/cross_validate_tw_data.py` 呼叫 FinMind 公開 API：
 
 ```bash
-python3 ~/.claude/skills/equity-research-tw/scripts/cross_validate_tw_data.py fetch \
+python3 ~/.claude/skills/equity-research-tw-concise/scripts/cross_validate_tw_data.py fetch \
   --stock_id 2330 --dataset TaiwanStockFinancialStatements --start_date 2023-01-01
 ```
 
@@ -70,7 +70,7 @@ curl -s "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci" \
 用 `cross_validate_tw_data.py compare` 比對兩個來源的同一數字：
 
 ```bash
-python3 ~/.claude/skills/equity-research-tw/scripts/cross_validate_tw_data.py compare \
+python3 ~/.claude/skills/equity-research-tw-concise/scripts/cross_validate_tw_data.py compare \
   --value_a 225221263000 --value_b 225200000000 --tolerance 0.02
 ```
 
