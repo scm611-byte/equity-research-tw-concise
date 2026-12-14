@@ -33,7 +33,8 @@ REQUIRED_SECTIONS = [
     "完整性、邏輯連貫性、分析深度、整體品質證據",
     "時效稽核表",
     "紅隊挑戰清單",
-    "資料缺口、公式覆算與可追溯性",
+    "結論影響追蹤",
+    "公式覆算紀錄",
     "資料缺口與限制",
     "參考資料",
 ]
@@ -202,7 +203,7 @@ def check_process_language_leakage(text: str):
 
 def check_word_count(text: str):
     """只計正文；資料完整性附錄與參考資料不納入 6,000–8,000 字元目標。"""
-    appendix_match = re.search(r"(?m)^##\\s+(?:\\d+\\.\\s*)?(?:資料完整性與查證附錄|資料完整性與查證紀錄)\\s*$", text)
+    appendix_match = re.search(r"(?m)^##\\s+(?:\\d+\\.\\s*)?(?:資料完整性與查證紀錄|資料完整性與查證紀錄)\\s*$", text)
     if appendix_match:
         text = text[:appendix_match.start()]
     cjk = len(re.findall(r"[一-鿿]", text))
@@ -265,7 +266,7 @@ def main():
     if process_leakage:
         detail = "; ".join(f"{pat}×{n}" for pat, n in process_leakage.items())
         errors.append(
-            f"讀者導向正文（非「資料完整性與查證附錄」章節內）夾雜內部生成/複核過程用語,"
+            f"讀者導向正文（非「資料完整性與查證紀錄」章節內）夾雜內部生成/複核過程用語,"
             f"應改寫成乾淨的分析語言並把過程細節移入附錄: {detail}"
         )
 
