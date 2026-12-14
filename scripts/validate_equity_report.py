@@ -19,16 +19,18 @@ from pathlib import Path
 REQUIRED_SECTIONS = [
     "評等摘要",
     "執行摘要",
-    "公司與產業概況",
-    "競爭地位與同業比較",
-    "財務表現與品質",
-    "估值與情境分析",
-    "投資論點與改變看法條件",
+    "公司概況",
+    "市場與產業展望",
+    "競爭地位",
+    "同業比較",
+    "財務分析",
+    "估值分析",
+    "投資論點",
     "主要風險",
-    "資料完整性與查證附錄",
+    "資料完整性與查證紀錄",
     "Evidence Pool 與來源索引",
     "正確性 V1–V8 查證紀錄",
-    "完整性、邏輯連貫性、分析深度、整體品質之證據",
+    "完整性、邏輯連貫性、分析深度、整體品質證據",
     "時效稽核表",
     "紅隊挑戰清單",
     "資料缺口、公式覆算與可追溯性",
@@ -171,7 +173,7 @@ def check_process_language_leakage(text: str):
     的分析語言呈現（例如「本益成長法之估值權重下修，因其關鍁輸入之EPS來源時效未確認」），不是
     保留「複核後更新」這類流程標籤。
     """
-    appendix_match = re.search(r"(?m)^##\\s+(?:\\d+\\.\\s*)?資料完整性與查證附錄\\s*$", text)
+    appendix_match = re.search(r"(?m)^##\\s+(?:\\d+\\.\\s*)?資料完整性與查證紀錄\\s*$", text)
     if not appendix_match:
         reader_facing_text = text
     else:
@@ -267,7 +269,7 @@ def main():
     print("=" * 60)
     print(f"VALIDATING EQUITY REPORT: {path.name}")
     print("=" * 60)
-    print(f"全文估算字數: {word_count}")
+    print(f"正文估算字數: {word_count}")
     print(f"正文字元數（不含查證附錄）: {body_char_count}（目標 6,000–8,000；非硬性上限）")
     print(f"章節檢查: {'PASS' if not missing_sections else 'FAIL'}")
     print(f"佔位符檢查: {'PASS' if not placeholder_hits else 'FAIL'}")
