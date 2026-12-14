@@ -146,7 +146,7 @@ def check_budget_record(audit_text: str):
             errors.append(f"正文篇幅管理紀錄缺少 {label} 的完整資料列")
             continue
         for column, field in [(2, "本階段實際字元數"), (3, "本階段配置"), (4, "累計實際字元數"), (5, "累計配置")]:
-            if not re.fullmatch(r"[\\d,]+", cells[column]):
+            if not re.fullmatch(r"[\d,]+", cells[column]):
                 errors.append(f"正文篇幅管理紀錄 {label} 缺少有效的{field}")
 
     final_row = None
@@ -156,7 +156,7 @@ def check_budget_record(audit_text: str):
             if cells and cells[0] == "最終正文":
                 final_row = cells
                 break
-    if not final_row or len(final_row) < 5 or not re.fullmatch(r"[\\d,]+", final_row[4]):
+    if not final_row or len(final_row) < 5 or not re.fullmatch(r"[\d,]+", final_row[4]):
         errors.append("正文篇幅管理紀錄缺少最終正文實際字元數")
     return errors
 
