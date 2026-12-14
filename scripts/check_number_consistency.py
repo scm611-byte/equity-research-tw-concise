@@ -14,8 +14,10 @@
 多個不同數值」的位置全部列出來，交給人或 S7 逐一確認是口徑差異（需標註）還是錯誤（需修正）。
 
 用法：
-  python3 check_number_consistency.py --report [path]
-  python3 check_number_consistency.py --report [path] --min-occurrences 2
+  python3 check_number_consistency.py --report [reader_report.md] --audit [audit.md]
+  python3 check_number_consistency.py --report [reader_report.md] --audit [audit.md] --min-occurrences 2
+
+跨章節指標一致性只掃描讀者版；公式覆算則同時掃描讀者版與獨立稽核檔。
 
 已知殘留限制（2026-09，川湖2059/勤誠8210/鴻海2317/台達電2308測試批次實測後記錄，
 已修正五類、刻意不追殺的一類）：
