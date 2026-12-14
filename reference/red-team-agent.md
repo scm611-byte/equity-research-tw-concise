@@ -17,7 +17,7 @@ Task(subagent_type="general-purpose", prompt="""
 
 [Evidence Pool]
 
-依照 ~/.claude/skills/equity-research-tw/reference/red-team-agent.md 的「審查框架」章節
+依照 ~/.claude/skills/equity-research-tw-concise/reference/red-team-agent.md 的「審查框架」章節
 逐項執行審查，輸出「紅隊挑戰清單」，格式見該檔案「輸出格式」章節。
 """)
 ```
@@ -96,4 +96,4 @@ S7 收到紅隊挑戰清單後，**每一項都必須有回應**，不可略過�
 
 **2026-09 更新：原本的「結論影響追蹤」例外已取消。** 該子節先前因模板規定其措辭含「跨模組交叉檢驗」而被列為豁免，現已同時改掉模板措辭、並將整個子節移入「資料完整性與查證紀錄」章節（見 s7-synthesis.md Step 2.5 變更說明），因此讀者導向正文不再有任何合法出現上述用語的位置，豁免條款一併移除。
 
-完成修改後，執行 `python3 ~/.claude/skills/equity-research-tw/scripts/validate_equity_report.py --report [路徑]`，確認「正文流程用語洩漏檢查」為 PASS 才算真正做完，不是紅隊清單有附上就結束。
+完成修改後，執行 `python3 ~/.claude/skills/equity-research-tw-concise/scripts/validate_equity_report.py --report [路徑]`，確認「正文流程用語洩漏檢查」為 PASS 才算真正做完，不是紅隊清單有附上就結束。
