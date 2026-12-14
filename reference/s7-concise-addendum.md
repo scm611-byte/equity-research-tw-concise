@@ -1,6 +1,6 @@
 # S7 雙檔交付與正文篇幅管理附加規則
 
-本文件為 `equity-research-tw-concise` 的專屬規則；若原版 `reference/s7-synthesis.md` 仍寫「查證紀錄必須寫進最終報告」，以本文件為準。本專案只有一套固定研究規格，所有案件均依相同研究標準執行。
+本文件為 `equity-research-tw-concise` 的專屬規則；若原版 `reference/s7-synthesis.md` 仍寫「查證紀錄必須寫進最終報告」，以本文件為準。本專案只有一套固定研究規格，不提供 Quick／Standard／Deep 研究深度選項，所有案件均依相同研究標準執行。
 
 ## 必須輸出兩份檔案
 

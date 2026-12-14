@@ -17,6 +17,8 @@ python3 ~/.claude/skills/deep-research/scripts/citation_manager.py init-run --ou
 python3 ~/.claude/skills/deep-research/scripts/citation_manager.py register-source --json '{...}' --dir [本次案件資料夾]
 ```
 
+註：`citation_manager.py` 指令中的 `--mode standard` 是外部引用管理工具自身的 CLI 參數，不是本專案的研究深度模式；本專案不提供 Standard 研究模式或任何深度選項。
+
 去重規則：同一個來源（同一份財報、同一則新聞）在不同模組被引用時，合併成同一個 source_id，避免參考資料出現重複條目。
 
 ## Step 2：數字驗證（擴充既有工具，不只驗證文字引用）
@@ -104,7 +106,7 @@ Step 1～3 解決的是「來源之間是否一致」的**靜態一致性**問�
 - 合併後的 Evidence Pool（含所有 source_id、去重後的 Source Notes，時效敏感數字已替換為 Step 4 的最終採用值）
 - 退回補做交叉驗證／時效查證的項目清單（若有）
 - 代理人交鋒記錄（若有觸發）
-- 時效稽核表（Step 4c 產出，須原封不動附入最終報告「資料完整性與查證紀錄」章節）
+- 時效稽核表（Step 4c 產出，須原封不動寫入獨立查證稽核檔的「時效稽核表」章節；讀者版只保留重大限制摘要及稽核檔連結）
 - 六份 Handoff 原始檔案路徑（S7 需要時可回頭查）
 
 
