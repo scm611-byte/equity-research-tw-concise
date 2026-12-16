@@ -15,7 +15,7 @@
 
 不要一次生成整篇報告。用 Write/Edit 逐段寫入，每次呼叫 ≤5,000 字。依 `templates/final_report_template.md` 骨架，依序：
 
-評等摘要 → 執行摘要 → 公司概況 → 市場與產業展望（S1）→ 競爭地位（S2）→ 同業比較（S3）→ 財務分析（S4）→ 估值分析（S5）→ 投資論點（S6，只寫最終判斷與分析理由）→ 主要風險 → 稽核檔案（相對連結）→ 資料缺口與限制 → 參考資料
+評等摘要 → 執行摘要 → 公司概況 → 市場與產業展望（S1）→ 競爭地位（S2）→ 同業比較（S3）→ 財務分析（S4）→ 估值分析（S5）→ 投資論點（S6，只寫最終判斷與分析理由）→ 主要風險 → 資料缺口與限制 → 參考資料
 
 每寫完一段，追記引用來源（沿用 Evidence Pool 的 source_id，最後統一編號）。
 
@@ -42,7 +42,7 @@
 7. 「結論影響追蹤」兩行對照（只放稽核檔，不放投資論點正文）
 8. 正文篇幅管理紀錄：四階段各自及累計實際字元數、配置目標、最終正文總字元數，及低於／高於目標的原因與處理
 
-稽核檔首頁回鏈讀者版；讀者版只保留稽核檔連結與簡短限制摘要。
+稽核檔首頁回鏈讀者版；讀者版不放稽核檔章節或連結，只保留簡短限制摘要。
 
 ## Step 2.6：Agent 3 — Red Team Review
 
@@ -86,7 +86,7 @@ python3 scripts/validate_equity_report.py --report outputs/[report].md --audit o
 python3 scripts/check_number_consistency.py --report outputs/[report].md --audit outputs/[audit].md
 ```
 
-- `validate_equity_report.py`：兩檔章節（只認標題行）、佔位符、相互連結、引用與參考資料對應、每條 URL、時效表、紅隊清單、正文流程用語、正文篇幅管理紀錄。**不要**用 deep-research 的 `validate_report.py`，其必要章節是為一般研究報告寫死的，套在財報結構必定 FAIL。
+- `validate_equity_report.py`：兩檔章節（只認標題行）、佔位符、稽核檔回鏈、引用與參考資料對應、每條 URL、時效表、紅隊清單、正文流程用語、正文篇幅管理紀錄。**不要**用 deep-research 的 `validate_report.py`，其必要章節是為一般研究報告寫死的，套在財報結構必定 FAIL。
 - `check_number_consistency.py`：把同一指標多個數值的位置攤開供人逐一確認，不判斷哪個才對；另做「算式＝結果」覆算，只能覆核正文有寫出算式的部分。
 - 總字數超標或單章偏離只警示，不單獨使驗證失敗。
 

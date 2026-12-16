@@ -21,7 +21,7 @@ from report_char_budget import (
 REPORT_SECTIONS = [
     "評等摘要", "執行摘要", "公司概況", "市場與產業展望", "競爭地位",
     "同業比較", "財務分析", "估值分析", "投資論點", "主要風險",
-    "稽核檔案", "資料缺口與限制", "參考資料",
+    "資料缺口與限制", "參考資料",
 ]
 AUDIT_SECTIONS = [
     "查證稽核檔", "Evidence Pool 與來源索引", "正確性 V1–V8 查證紀錄",
@@ -191,13 +191,17 @@ def check_budget_record(audit_text: str):
     return errors
 
 
-def check_report_audit_link(report_text: str, audit_path: Path):
-    if "稽核檔案" not in report_text:
-        return "讀者版缺少稽核檔案連結章節"
-    links = re.findall(r"\[[^\]]+\]\(([^)]+)\)", report_text)
-    linked_names = {Path(link.split("#", 1)[0]).name for link in links}
-    if audit_path.name not in linked_names:
-        return f"讀者版未連結到指定稽核檔：{audit_path.name}"
+def check_report_audit_link(report_text: str, audit_text: str, report_path: Path, audit_path: Path):
+    def linked_names(text):
+        links = re.findall(r"\[[^\]]+\]\(([^)]+)\)", text)
+        return {Path(link.split("#", 1)[0]).name for link in links}
+
+    if re.search(r"(?m)^#+\s*稽核檔案", report_text):
+        return "讀者版不應包含「稽核檔案」章節"
+    if audit_path.name in linked_names(report_text):
+        return f"讀者版不應連結稽核檔：{audit_path.name}"
+    if report_path.name not in linked_names(audit_text):
+        return f"稽核檔未回鏈讀者版：{report_path.name}"
     return None
 
 
@@ -252,7 +256,7 @@ def main():
         if no_url:
             errors.append(f"{label}參考資料缺 URL：{no_url}")
 
-    link_error = check_report_audit_link(report_text, audit_path)
+    link_error = check_report_audit_link(report_text, audit_text, report_path, audit_path)
     if link_error:
         errors.append(link_error)
 
@@ -279,7 +283,7 @@ def main():
         print(" - 未配置章節：" + "、".join(f"{name}({count:,})" for name, count in other_sections.items()))
     print(f"讀者版必要章節：{'PASS' if not report_missing else 'FAIL'}")
     print(f"稽核檔必要章節：{'PASS' if not audit_missing else 'FAIL'}")
-    print(f"兩檔連結：{'PASS' if not link_error else 'FAIL'}")
+    print(f"稽核檔回鏈／讀者版無稽核章節：{'PASS' if not link_error else 'FAIL'}")
     print(f"兩檔引用與 URL：{'PASS' if not any('參考資料' in e or '引用' in e for e in errors) else 'FAIL'}")
     print(f"時效稽核表／紅隊清單：{'PASS' if not freshness_errors else 'FAIL'}")
     print(f"稽核檔正文篇幅管理紀錄：{'PASS' if not budget_record_errors else 'FAIL'}")
