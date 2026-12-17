@@ -155,6 +155,99 @@ def check_freshness_redteam(audit_text: str):
     return errors
 
 
+def check_correctness_five(audit_text: str):
+    """自評正確性 5 分時，V1–V8 不得有未查／查證未果，V6 明細每列須有兩個不同網域且判相符。"""
+    # 分數有時寫在「公式覆算紀錄」等後續二級標題之下，故取到「其他四構面」為止
+    start = re.search(r"(?m)^#+\s*正確性 V1–V8 查證紀錄", audit_text)
+    if not start:
+        return []
+    section = re.split(r"(?m)^#+\s*(?:其他四構面|完整性 C1)", audit_text[start.end():], maxsplit=1)[0]
+    score = None
+    for line in section.splitlines():
+        if "正確性分數" in line or "計分為" in line:
+            found = re.findall(r"\*\*\s*([1-5])\s*(?:分)?\s*\*\*", line)
+            if found:
+                score = int(found[-1])
+    if score != 5:
+        return []
+
+    errors = []
+    v6_na = False
+    for line in section.splitlines():
+        if not line.strip().startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if not re.fullmatch(r"V[1-8]", cells[0]):
+            continue
+        if any(re.match(r"\**(?:未查|查證未果)", c) for c in cells[1:]):
+            errors.append(f"正確性自評 5 分，但 {cells[0]} 為未查或查證未果（上限 4 分）")
+        if cells[0] == "V6" and any(c.strip("*") == "N/A" for c in cells):
+            v6_na = True
+    if v6_na:
+        return errors
+
+    marker = re.search(r"(?m)^(?:#+\s*|\*\*)V6 明細", section)
+    rows = []
+    if marker:
+        started = False
+        for line in section[marker.start():].splitlines()[1:]:
+            if line.strip().startswith("|"):
+                started = True
+                rows.append([c.strip() for c in line.strip().strip("|").split("|")])
+            elif started:
+                break
+        rows = [r for r in rows[1:] if not all(re.fullmatch(r":?-{3,}:?", c) for c in r)]
+    if not rows:
+        return errors + ["正確性自評 5 分，但找不到 V6 明細資料列"]
+    for row in rows:
+        label = " ".join(row[:2])[:40]
+        hosts = {h.lower().removeprefix("www.") for h in re.findall(r"https?://([^/\s)|]+)", " ".join(row))}
+        if len(hosts) < 2:
+            errors.append(f"正確性自評 5 分，但 V6 主張「{label}」少於兩個不同網域的來源")
+        if not row[-1].strip("*").startswith("相符"):
+            errors.append(f"正確性自評 5 分，但 V6 主張「{label}」判定為「{row[-1]}」")
+    return errors
+
+
+def _table_after(text: str, title: str):
+    """回傳標題（粗體或 # 標題）後第一個表格的 (表頭, 資料列)；找不到回傳 (None, [])。"""
+    marker = re.search(rf"(?m)^(?:#+\s*|\*\*){re.escape(title)}", text)
+    if not marker:
+        return None, []
+    rows = []
+    for line in text[marker.start():].splitlines()[1:]:
+        if line.strip().startswith("|"):
+            rows.append([c.strip() for c in line.strip().strip("|").split("|")])
+        elif rows:
+            break
+    if not rows:
+        return None, []
+    data = [r for r in rows[1:] if not all(re.fullmatch(r":?-{3,}:?", c) for c in r)]
+    return rows[0], data
+
+
+def check_redteam_v6(audit_text: str):
+    """新格式 V6 明細（含來源 B 欄）須附紅隊逐條查核表，且「兩來源源頭」必填。"""
+    header, claims = _table_after(audit_text, "V6 明細")
+    if not header or not any("來源 B" in c for c in header) or not claims:
+        return []
+    header, rows = _table_after(audit_text, "紅隊 V6 來源查核")
+    if not header:
+        return ["稽核檔有 V6 明細但缺少「紅隊 V6 來源查核」表"]
+    col = next((i for i, c in enumerate(header) if "源頭" in c), None)
+    if col is None:
+        return ["紅隊 V6 來源查核表缺少「兩來源源頭」欄"]
+    errors = []
+    if len(rows) < len(claims):
+        errors.append(f"紅隊 V6 來源查核只有 {len(rows)} 列，V6 明細有 {len(claims)} 條")
+    for row in rows:
+        if len(row) <= col or row[col] in ("", "—", "-"):
+            errors.append(f"紅隊 V6 來源查核第 {row[0]} 列未填「兩來源源頭」")
+        if not re.match(r"\**(相符|不符|查證未果)", row[-1]):
+            errors.append(f"紅隊 V6 來源查核第 {row[0]} 列判定無效：{row[-1]}")
+    return errors
+
+
 def check_budget_record(audit_text: str):
     errors = []
     body = section_body(audit_text, "正文篇幅管理紀錄")
@@ -265,6 +358,12 @@ def main():
     budget_record_errors = check_budget_record(audit_text)
     errors.extend(budget_record_errors)
 
+    correctness_errors = check_correctness_five(audit_text)
+    errors.extend(correctness_errors)
+
+    redteam_v6_errors = check_redteam_v6(audit_text)
+    errors.extend(redteam_v6_errors)
+
     leakage = process_language_leakage(report_text)
     if leakage:
         errors.append(f"讀者版出現內部流程用語：{leakage}")
@@ -287,6 +386,8 @@ def main():
     print(f"兩檔引用與 URL：{'PASS' if not any('參考資料' in e or '引用' in e for e in errors) else 'FAIL'}")
     print(f"時效稽核表／紅隊清單：{'PASS' if not freshness_errors else 'FAIL'}")
     print(f"稽核檔正文篇幅管理紀錄：{'PASS' if not budget_record_errors else 'FAIL'}")
+    print(f"正確性 5 分條件：{'PASS' if not correctness_errors else 'FAIL'}")
+    print(f"紅隊 V6 逐條查核：{'PASS' if not redteam_v6_errors else 'FAIL'}")
     print(f"讀者版流程用語：{'PASS' if not leakage else 'FAIL'}")
 
     if body_chars < 6000:
